@@ -63,8 +63,10 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 pnpm install
-pnpm --filter @polaris/polaris-auth-server run build
-# Build the shell bundle and the two surface packages before starting the stack.
+# Build polaris's full runtime dependency chain: polaris-tools, polaris-workflow,
+# @polaris/vault-runtime, @polaris/polaris-shell, @polaris/polaris-auth-server.
+pnpm --filter polaris run build:auth
+# Build the two surface packages and portal before starting the stack.
 pnpm run build:surfaces
 
 if [ "${POLARIS_VAULT_MODE}" != "host" ]; then

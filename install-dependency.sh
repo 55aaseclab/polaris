@@ -3,6 +3,7 @@
 set -euo pipefail
 
 SCRIPT_NAME="$(basename "$0")"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCAL_BIN_DIR="${LOCAL_BIN_DIR:-$HOME/.local/bin}"
 KREW_ROOT_DIR="${KREW_ROOT:-$HOME/.krew}"
 KREW_BIN_DIR="${KREW_ROOT_DIR}/bin"
@@ -126,16 +127,27 @@ ensure_pnpm() {
     return
   fi
 
+  local package_manager
+  package_manager="$(node -p 'require(process.argv[1]).packageManager || ""' "${SCRIPT_DIR}/package.json" 2>/dev/null || true)"
+  if [[ -z "${package_manager}" ]]; then
+    fail "package.json has no packageManager field; cannot install pnpm"
+  fi
+
   if command_exists corepack; then
-    log "Installing pnpm via corepack"
-    corepack enable
-    corepack prepare pnpm@latest --activate
+    log "Installing ${package_manager} via corepack"
+    # Shims go into a user-writable dir; plain `corepack enable` needs write
+    # access to the node install dir (/usr/bin) and fails unprivileged.
+    mkdir -p "$LOCAL_BIN_DIR"
+    corepack enable --install-directory "$LOCAL_BIN_DIR" || corepack enable
+    # Explicit version: `pnpm@latest` resolves to a corepack default whose
+    # entrypoint this shim cannot load (MODULE_NOT_FOUND on bin/pnpm.cjs).
+    corepack prepare "$package_manager" --activate
     return
   fi
 
   if command_exists npm; then
-    log "Installing pnpm via npm"
-    npm install -g pnpm
+    log "Installing ${package_manager} via npm"
+    npm install -g "$package_manager"
     return
   fi
 
