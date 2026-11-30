@@ -1,0 +1,35 @@
+FROM node:22.16-bookworm-slim AS build
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/docs/package.json* apps/docs/
+COPY apps/paseo-embed-demo/package.json* apps/paseo-embed-demo/
+COPY apps/polaris-portal/package.json* apps/polaris-portal/
+COPY apps/polaris/package.json* apps/polaris/
+COPY packages/llm-harness/package.json* packages/llm-harness/
+COPY packages/paseo-embed/package.json* packages/paseo-embed/
+COPY packages/polaris-auth-server/package.json* packages/polaris-auth-server/
+COPY packages/polaris-shell/package.json* packages/polaris-shell/
+COPY packages/polaris-tools/package.json* packages/polaris-tools/
+COPY packages/polaris-workflow/package.json* packages/polaris-workflow/
+COPY packages/surface-coding/package.json* packages/surface-coding/
+COPY packages/surface-wanghai/package.json* packages/surface-wanghai/
+COPY packages/vault-runtime/package.json* packages/vault-runtime/
+COPY packs/cve-genie-trial/tools/cve-builder/package.json* packs/cve-genie-trial/tools/cve-builder/
+COPY packs/cve-genie-trial/tools/cve-common/package.json* packs/cve-genie-trial/tools/cve-common/
+COPY packs/cve-genie-trial/tools/cve-exploiter/package.json* packs/cve-genie-trial/tools/cve-exploiter/
+COPY packs/cve-genie-trial/tools/cve-processor/package.json* packs/cve-genie-trial/tools/cve-processor/
+COPY packs/cve-genie-trial/tools/cve-verifier/package.json* packs/cve-genie-trial/tools/cve-verifier/
+RUN pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm run build:surfaces && pnpm --filter polaris run build:auth
+
+FROM node:22.16-bookworm-slim
+WORKDIR /app
+COPY --from=build /app ./
+COPY praxis-app.json praxis-integration.mjs praxis-provider.mjs ./
+COPY praxis/ ./praxis/
+ENV NODE_ENV=production PORT=8787 HOST=127.0.0.1
+EXPOSE 8787
+WORKDIR /app/apps/polaris
+CMD ["node", "/app/node_modules/.pnpm/tsx@4.22.4/node_modules/tsx/dist/cli.mjs", "scripts/portal/serve.mts"]

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "polaris",
+  "version": "0.5.1",
+  "kind": "app",
+  "name": "Polaris",
+  "description": "Self-hosted control plane for agentic workflows with the read-only observation feed.",
+  "labels": {
+    "en": {
+      "name": "Polaris",
+      "description": "Self-hosted agentic workflow control plane"
+    },
+    "zh": {
+      "name": "Polaris",
+      "description": "\u81ea\u6258\u7ba1\u667a\u80fd\u4f53\u5de5\u4f5c\u6d41\u63a7\u5236\u5e73\u9762"
+    }
+  },
+  "icon": "public/polaris-icon.svg",
+  "path": "/",
+  "port": 8787,
+  "documents": {
+    "prd": {
+      "en": "apps/docs/site/development/prd.md",
+      "zh": "apps/docs/site/development/prd.zh-CN.md"
+    }
+  },
+  "adminOnly": true
+}
