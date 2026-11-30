@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file. Versions are
 ordered newest first.
 
+## [0.5.1] - 2026-11-25
+
+### Added
+
+- Platform-agnostic external observation feed: fail-closed observation snapshot loader, runtime projection parameterized by consumer, and read-only `/api/observer/*` feed endpoints. Any integration can mount the feed under its own URL prefix.
+
 ## [Unreleased]
 
 ### Added

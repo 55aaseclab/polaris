@@ -24,5 +24,6 @@
     "test:polaris:full-minus-infra": "pnpm run test:runtime && pnpm --filter polaris run test:full-minus-infra",
     "test:live-auth": "pnpm --filter polaris run test:live-auth",
     "test:polaris:coverage": "pnpm --filter polaris run test:coverage"
-  }
+  },
+  "version": "0.5.1"
 }

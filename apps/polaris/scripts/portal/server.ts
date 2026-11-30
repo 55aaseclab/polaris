@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { createObserverFeed, observerFetchHandler } from "../observer/observer-feed.ts";
 import path from "node:path";
 import { URL } from "node:url";
 
@@ -2601,6 +2602,13 @@ function isApiPath(segments: string[]): boolean {
 
 export function createPortalServer(port = 8787, host = "127.0.0.1"): Server {
   const allowedOrigins = configuredPortalOrigins();
+  const observerFeed = createObserverFeed({
+    snapshotFile: process.env.POLARIS_OBSERVATION_SNAPSHOT_FILE,
+    workspaceId: process.env.POLARIS_OBSERVATION_WORKSPACE_ID ?? "",
+    sourceId: process.env.POLARIS_OBSERVATION_SOURCE_ID ?? "runtime-observation",
+    nativeHrefPrefix: process.env.POLARIS_OBSERVATION_HREF_PREFIX ?? "",
+    uid: typeof process.getuid === "function" ? process.getuid() : undefined,
+  });
   const workflowControl = new WorkflowControlService({
     importMetaUrl: import.meta.url,
     listPacks: listPortalDomainPacks,
@@ -2626,6 +2634,8 @@ export function createPortalServer(port = 8787, host = "127.0.0.1"): Server {
           sendProcessProbe(res, req.method, "ready");
           return;
         }
+        const observerHandled = await observerFetchHandler(observerFeed)(req, res, url.pathname, url.searchParams);
+        if (observerHandled) return;
       }
       if (isPolarisGatewayPath(url.pathname)) {
         await handleWanghaiGatewayPath(req, res, url);
